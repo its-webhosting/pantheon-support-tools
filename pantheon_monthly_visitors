@@ -132,6 +132,7 @@ def main():
             if extension in ("7z", "apk", "avi", "avif", "bin", "bmp", "bz2", "class", "cpio", "css", "csv", "deb", "dmg", "doc", "docx", "ejs", "eot", "eps", "exe", "flac", "gif", "gz", "ico", "iso", "jar", "jpeg", "jpg", "js", "m4a", "m4v", "mid", "midi", "mkv", "mp3", "mp4", "ogg", "otf", "pdf", "pict", "pls", "png", "ppt", "pptx", "ps", "rar", "rpm", "svg", "svgz", "swf", "tar", "tgz", "tif", "tiff", "torrent", "ttf", "txt", "webm", "webp", "woff", "woff2", "xls", "xlsx", "xz", "zip", "zstd"):
                 continue
 
+        #print(request, file=sys.stderr);  # for detailed path analysis of stuff that makes it here
         ua_daily_ips[user_agent][log_date].add(client_ip)
 
     # Calculate total visits per user agent
@@ -141,16 +142,18 @@ def main():
         total = sum(len(ips) for ips in daily_ips.values())
         ua_totals[user_agent] = total
 
-    # Output CSV sorted by visit count descending
-    writer = csv.writer(sys.stdout)
-    writer.writerow(['visits', 'user_agent'])
-
     total_count = 0
     for user_agent, count in sorted(ua_totals.items(), key=lambda x: x[1], reverse=True):
         total_count += count
-        writer.writerow([count, user_agent])
 
     print(f'Total monthly visitors: {total_count}', file=sys.stderr)
+
+    # Output CSV sorted by visit count descending
+    writer = csv.writer(sys.stdout)
+    writer.writerow(['visits', 'percent', 'user_agent'])
+
+    for user_agent, count in sorted(ua_totals.items(), key=lambda x: x[1], reverse=True):
+        writer.writerow([count, round(100 * count / total_count, 2), user_agent])
 
 
 if __name__ == '__main__':
